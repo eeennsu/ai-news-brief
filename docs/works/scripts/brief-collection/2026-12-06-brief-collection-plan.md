@@ -55,7 +55,7 @@
     - `matchesKeywords(text: string, keywords: string[]): boolean`
     - `buildFeedList(config: FeedsConfig, watchlist: Watchlist): Feed[]`
     - `selectCandidates(items: Candidate[], options: { since: string; now: string; previousUrls: string[]; limit: number }): Candidate[]`
-    - `isCollectionFailed(results: { ok: boolean; fetched: number }[]): boolean`
+    - `isCollectionFailed(results: { ok: boolean; fetched?: number }[]): boolean`
 
 - [ ] **Step 1: `dates.test.mts` 작성**
 
@@ -67,6 +67,9 @@ assert.equal(toKstIso('Sat, 05 Dec 2026 20:44:47 -0500'), '2026-12-06T10:44:47+0
 assert.equal(toKstIso('2026-12-05T17:49:05-05:00'), '2026-12-06T07:49:05+09:00');
 assert.equal(toKstIso('2026-12-05T22:49:05Z'), '2026-12-06T07:49:05+09:00');
 assert.equal(toKstIso('Tue, 17 Nov 2026 17:03:00 EST'), '2026-11-18T07:03:00+09:00');
+assert.equal(toKstIso(' Sat, 05 Dec 2026 22:27 GMT\n'), '2026-12-06T07:27:00+09:00'); // 앞뒤 공백
+assert.equal(toKstIso('Sun, 06 Dec 2026 14:00:00 KST'), '2026-12-06T14:00:00+09:00');
+assert.equal(toKstIso('12-06-2026'), null); // 끝의 -2026은 시간대가 아니다
 assert.equal(toKstIso('2026-12-06 05:06:17'), null); // 시간대 없음
 assert.equal(toKstIso('2026-12-06'), null);
 assert.equal(toKstIso('not a date'), null);
@@ -77,7 +80,7 @@ assert.equal(toKstIso(''), null);
 
 - [ ] **Step 3: `toKstIso` 구현**
 
-끝이 `Z`, `GMT`, `UT`, `UTC`, `[+-]hh:mm`, `[+-]hhmm`, `EST|EDT|CST|CDT|MST|MDT|PST|PDT` 중 하나일 때만 `Date.parse`로 읽고 `toKst(new Date(ms).toISOString()).format()`을 낸다. `Date.parse`가 `NaN`이면 `null`.
+입력을 `trim`한다. 끝의 `KST`는 `+0900`으로 바꾼다. 시각(`hh:mm` 또는 `hh:mm:ss`, 소수 초 허용) 바로 뒤에(공백 허용) `Z`, `GMT`, `UT`, `UTC`, `[+-]hh:mm`, `[+-]hhmm`, `EST|EDT|CST|CDT|MST|MDT|PST|PDT` 중 하나가 문자열 끝에 올 때만 `Date.parse`로 읽고 `toKst(new Date(ms).toISOString()).format()`을 낸다. `Date.parse`가 `NaN`이면 `null`.
 
 - [ ] **Step 4: 통과 확인** — `node --test scripts/lib/dates.test.mts` → PASS
 
@@ -100,8 +103,8 @@ const RSS = `<?xml version="1.0"?><rss><channel><title>Feed</title>
 
 const ATOM = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Feed</title>
 <entry><title type="html">Google&#39;s new TPU</title>
-<link rel="alternate" type="text/html" href="https://example.com/e"/>
 <link rel="self" href="https://example.com/self"/>
+<link rel="alternate" type="text/html" href="https://example.com/e"/>
 <published>2026-12-05T17:49:05-05:00</published><updated>2026-12-05T23:00:00-05:00</updated>
 <summary type="html">&lt;p&gt;Details&lt;/p&gt;</summary></entry>
 <entry><title>Updated only</title><link href="https://example.com/f"/><updated>2026-12-05T22:49:05+00:00</updated><content>Body</content></entry>
@@ -110,13 +113,14 @@ const ATOM = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Feed</title>
 //   f(publishedAt '2026-12-06T07:49:05+09:00', description 'Body')
 ```
 
-추가 단언: 설명이 400자면 300자로 잘린다. `parseFeed('<html><body>Access denied</body></html>')`는 `[]`. `parseFeed('')`는 `[]`.
+추가 단언: 설명이 400자면 300자로 잘린다. 설명 `&lt;p&gt;A &amp;amp; B&lt;/p&gt;`(엔티티로 감싼 HTML 안의 엔티티)는 `A & B`가 된다. `parseFeed('<html><body>Access denied</body></html>')`는 `[]`. `parseFeed('')`는 `[]`.
 
 `cleanUrl`: `'https://finance.yahoo.com/m/x.html?.tsrc=rss'` → `'https://finance.yahoo.com/m/x.html'`; `'https://e.com/a?utm_source=x&id=3&utm_medium=y'` → `'https://e.com/a?id=3'`; `'http://e.com/a'` → `null`; `'not a url'` → `null`; 앞뒤 공백은 지운다.
 
 `matchesKeywords`(키워드 `['AI', 'Nvidia', 'data center', '반도체']`):
 - true: `'AI chips surge'`, `'An AI-powered tool'`, `'Generative (AI) boom'`, `'nvidia falls'`, `'New Data Center plans'`, `'반도체주 급등'`
 - false: `'He said no'`, `'Dubai fund'`, `'OpenAI raises'`, `'Painting sale'`, `''`
+- 키워드 `['오픈AI']`: `'오픈ai 투자 유치'` → true (한글 키워드도 대소문자를 가리지 않는다)
 
 `buildFeedList`: `yahooTickers: ['NVDA','MSFT']`, watchlist `holdings: [{market:'US',ticker:'AMD',name:'AMD'},{market:'KR',ticker:'005930',name:'삼성전자'}]`, `interests: [{market:'US',ticker:'NVDA',name:'엔비디아'}]` → `config.feeds` 뒤에 `{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/rss/headline?s=NVDA,MSFT,AMD', filter: true }` 하나가 붙는다(KR 제외, 중복 제거). `yahooTickers`와 US 종목이 모두 없으면 붙지 않는다.
 
@@ -127,10 +131,13 @@ const ATOM = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Feed</title>
 - 결과는 `publishedAt`이 늦은 순이고 `limit`개에서 잘린다.
 
 `isCollectionFailed`:
+피드는 `ok`이고 `fetched`가 1 이상일 때만 성공으로 센다(200으로 차단 페이지를 준 피드는 항목이 0개다). 실패 줄은 `fetched` 없이 넘어온다.
+
 - `[]` → true
-- 4개 중 ok 2개(fetched 합 10) → false
-- 4개 중 ok 1개 → true
-- 전부 ok인데 fetched 합 0 → true
+- `[{ok:true,fetched:5},{ok:true,fetched:5},{ok:false},{ok:false}]` → false (성공 2/4)
+- `[{ok:true,fetched:5},{ok:false},{ok:false},{ok:false}]` → true (성공 1/4)
+- `[{ok:true,fetched:30},{ok:true,fetched:0},{ok:true,fetched:0},{ok:true,fetched:0}]` → true (항목 0개 피드는 성공이 아니다)
+- 전부 `{ok:true,fetched:0}` → true
 
 - [ ] **Step 6: 실행해 실패 확인** — `node --test scripts/lib/feeds.test.mts` → FAIL
 
@@ -140,10 +147,10 @@ const ATOM = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Feed</title>
 
 - [ ] **Step 8: `feeds.mts` 구현**
 
-- `parseFeed`: `<item>…</item>`과 `<entry>…</entry>` 블록을 뽑아 각각 읽는다. 제목·링크·발행 시각 중 하나라도 없거나 `cleanUrl`·`toKstIso`가 `null`이면 그 항목을 건너뛴다. 발행 시각은 `pubDate` → `dc:date` → `published` → `updated` 순. Atom 링크는 `rel`이 없거나 `alternate`인 `href`. 텍스트는 CDATA 벗기기 → 엔티티 풀기(`&amp; &lt; &gt; &quot; &#39; &apos;`, `&#NN;`, `&#xHH;`) → 태그 지우기 → 엔티티 한 번 더 풀기(CDATA 안의 `&amp;`) → 공백 접기 순으로 정리한다. 링크는 CDATA 벗기기와 엔티티 풀기만 한다. 설명은 300자.
+- `parseFeed`: `<item>…</item>`과 `<entry>…</entry>` 블록을 뽑아 각각 읽는다. 제목·링크·발행 시각 중 하나라도 없거나 `cleanUrl`·`toKstIso`가 `null`이면 그 항목을 건너뛴다. 발행 시각은 `pubDate` → `dc:date` → `published` → `updated` 순. Atom 링크는 `rel`이 없거나 `alternate`인 `href`. 텍스트는 CDATA 벗기기 → 엔티티 풀기(`&amp; &lt; &gt; &quot; &#39; &apos;`, `&#NN;`, `&#xHH;`) → 태그 지우기 → 엔티티 한 번 더 풀기(엔티티로 감싼 HTML 안의 `&amp;amp;`) → 공백 접기 순으로 정리한다. 링크는 CDATA 벗기기와 엔티티 풀기만 한다. 설명은 300자.
 - `cleanUrl`: `new URL`로 읽고 `https:`가 아니면 `null`. 쿼리에서 `.tsrc`와 `utm_`로 시작하는 키를 지운다.
-- `matchesKeywords`: 한글이 든 키워드는 부분 문자열, 그 밖은 `(?<![A-Za-z0-9])키워드(?![A-Za-z0-9])`를 대소문자 무시로 맞춘다. 키워드의 정규식 특수문자는 이스케이프한다.
-- `isCollectionFailed`: `ok` 수 × 2 < 전체 수이거나 `ok`인 것의 `fetched` 합이 0이면 true.
+- `matchesKeywords`: 한글이 든 키워드는 부분 문자열(양쪽을 소문자로 바꿔 비교), 그 밖은 `(?<![A-Za-z0-9])키워드(?![A-Za-z0-9])`를 대소문자 무시로 맞춘다. 키워드의 정규식 특수문자는 이스케이프한다.
+- `isCollectionFailed`: 성공(`ok`이고 `fetched >= 1`) 수 × 2 < 전체 수이면 true. 빈 배열도 true.
 
 - [ ] **Step 9: `config/feeds.json` 작성**
 
@@ -184,6 +191,9 @@ assert.deepEqual(getSearchDates('2026-12-03T07:38:25+09:00', '2026-12-04'),
 // 월요일: since 금요일 07:37 KST
 assert.deepEqual(getSearchDates('2026-12-04T07:37:56+09:00', '2026-12-07'),
   ['December 3, 2026', 'December 4, 2026', 'December 5, 2026', 'December 6, 2026', 'December 7, 2026']);
+// 14시간 경계: since 12:00 KST는 미국 동부로 전날 22:00
+assert.deepEqual(getSearchDates('2026-12-03T12:00:00+09:00', '2026-12-04'),
+  ['December 2, 2026', 'December 3, 2026', 'December 4, 2026']);
 // 월·해가 넘어갈 때
 assert.deepEqual(getSearchDates('2026-12-31T20:00:00+09:00', '2027-01-01'),
   ['December 31, 2026', 'January 1, 2027']);
@@ -205,8 +215,9 @@ assert.deepEqual(getSearchDates('2026-12-31T20:00:00+09:00', '2027-01-01'),
 - `buildFeedList(readJson('config/feeds.json', feedsSchema), watchlist)`의 피드를 `Promise.all`로 받는다. 요청마다 `AbortSignal.timeout(15000)`, 헤더 `user-agent: Mozilla/5.0 (compatible; ai-news-brief)`. `response.ok`가 아니면 `{ ok: false, error: 'HTTP <status>' }`, 예외면 `{ ok: false, error: <message> }`.
 - 성공한 피드: `parseFeed` → `filter`면 `matchesKeywords(title + ' ' + description, keywords)` → `source: feed.name`을 붙인다. `fetched`는 `parseFeed`가 낸 수다.
 - `selectCandidates(all, { since, now, previousUrls: previous?.items.map(i => i.url) ?? [], limit: 150 })`.
-- 피드별 `kept`는 최종 후보 중 그 피드의 `url`에서 온 항목 수다(같은 `name`이 둘이어도 피드별로 센다).
-- stdout: `{ since, now, feeds, candidates }`(2칸 들여쓰기). `isCollectionFailed`면 종료 코드 1, 아니면 0.
+- 피드별 `kept`는 최종 후보 중 그 피드에서 온 항목 수다. 같은 `name`이 둘(CNBC)이라 `source`로는 못 가린다. `collect.mts` 안에서 항목 URL → 피드 URL `Map`을 만들어 센다(`Candidate` 타입은 바꾸지 않는다).
+- stdout: `{ since, now, feeds, candidates }`(2칸 들여쓰기). `isCollectionFailed`면 종료 코드 1, 아니면 0. 종료 코드는 `process.exitCode`로 정한다(`process.exit`는 큰 stdout을 자를 수 있다).
+- 설정 오류 같은 예외는 잡지 않는다. 그때 stdout에는 JSON이 없고 stderr에 오류가 나며 종료 코드는 1이다.
 
 - [ ] **Step 6: 실제 실행 확인**
 
@@ -232,7 +243,7 @@ git commit -m "feat: RSS 수집 CLI와 검색 날짜 목록 추가"
 - Create: `scripts/articleMeta.mts`
 
 **Interfaces:**
-- Consumes: Task 1의 `toKstIso` (`./dates.mts`)
+- Consumes: Task 1의 `toKstIso` (`./dates.mts`), Task 2의 CLI `scripts/collect.mts`(Step 5의 실제 실행에서만)
 - Produces:
   - `extractPublishedAt(html: string): { publishedAt: string; from: string } | null`
   - CLI `node scripts/articleMeta.mts <url>` — spec "설계 3"의 출력과 종료 코드
@@ -253,7 +264,9 @@ extractPublishedAt('<script type="application/ld+json">{"@graph":[{"@type":"WebP
 // 3) name 메타와 itemprop
 extractPublishedAt('<meta name="parsely-pub-date" content="2026-11-17T22:03:00Z">') // from: 'parsely-pub-date'
 extractPublishedAt('<meta itemprop="datePublished" content="2026-11-17T22:03:00Z">') // from: 'itemprop:datePublished'
-// 4) 우선순위: article:published_time이 JSON-LD보다 앞선다
+// 4) 우선순위: article:published_time이 JSON-LD보다 앞선다. 문서에 JSON-LD가 먼저 나와도 같다
+extractPublishedAt('<script type="application/ld+json">{"datePublished":"2026-11-17T10:00:00Z"}</script><meta property="article:published_time" content="2026-11-17T22:03:00Z">')
+// → { publishedAt: '2026-11-18T07:03:00+09:00', from: 'article:published_time' }
 // 5) null인 경우
 extractPublishedAt('<meta property="article:published_time" content="2026-11-17">') // 시간대 없음 → 다음 후보로, 없으면 null
 extractPublishedAt('<meta property="article:modified_time" content="2026-11-17T22:03:00Z">') // null
@@ -305,13 +318,13 @@ git commit -m "feat: 기사 발행 시각 추출 CLI 추가"
 반드시 들어갈 것:
 - 첫 문단: "없는 뉴스를 지어내거나 확인하지 못한 기사를 넣는 것이 가장 큰 실패다"는 그대로. 이어서 0건은 후보를 모두 확인하고도 기준에 맞는 것이 없을 때만 쓰고, 수집이 실패한 날은 0건 브리핑을 쓰지 않고 멈춘다는 것.
 - 2단계: 출력 예시에 `searchDates`를 넣고 뜻을 한 줄로 적는다.
-- 3단계: `node scripts/collect.mts`, 출력 예시(spec "설계 2"의 JSON), `feeds[].ok`·`candidates[]` 필드 뜻, 종료 코드 1의 뜻과 그때 할 일(candidates는 쓴다, `feeds`를 요약에 적는다, 끝까지 실린 기사가 없으면 파일·커밋·알림 없이 멈춘다).
-- 4단계: 보조 검색은 피드가 덮지 못하는 범위(규제·소송·수출 통제, M&A·투자 유치·IPO, 사고, `watchlist` 종목)를 WebSearch `mode: "extended"`로 찾는다. 검색어에 `searchDates`의 날짜를 큰따옴표로 묶어 넣는다. 예 3개(`Nvidia export controls "December 3, 2026"` 꼴). 따옴표 없는 날짜와 `standard` 모드는 몇 달 전 기사를 준다는 이유 한 줄. 횟수 규칙은 spec 문장대로(합집합, 6~12번). 포함 범위 여섯 가지와 제외 목록은 기존 문장을 이 단계나 5단계에 그대로 둔다.
-- 5단계: 후보를 제목·설명으로 먼저 거르고 여는 기사는 20개까지. 발행 시각 규칙을 출처별로 나눈다: 피드 후보는 `candidates[].publishedAt`을 그대로 쓰고 페이지에서 다시 확인하지 않는다. 검색으로 찾은 기사는 `node scripts/articleMeta.mts <url>`의 `publishedAt`을 쓰고, 종료 코드 1이면 본문에 시간대와 함께 적힌 최초 발행 시각이 있을 때만 그 값을 쓰며 없으면 버린다. 본문이 열리지 않으면 버리되 같은 사건의 다른 후보를 연다. 기존 규칙 가운데 남기는 것: 한 URL은 한 번만 연다, `previous.urls`, 같은 사건은 원문에 가까운 하나, 직전 브리핑 사건의 후속 기사 처리, 본문에 있는 내용만 쓴다, 시황·주간 회고·전망·칼럼·뉴스레터 제외, 재게시 사이트, 유료 벽, 비상장사 기사, AI 자동 요약 사이트, 회사 발표문·공시, 버린 후보 수와 이유 세기. 기존 규칙 가운데 지우는 것: 페이지에서 발행 시각을 확인하지 못하면 버린다는 문장들(피드 후보에는 맞지 않는다. 검색 기사용 규칙으로만 남긴다).
+- 3단계: 출력이 커서(후보 150개면 수만 자) 파일로 받는다: `node scripts/collect.mts > /tmp/collect.json 2>/tmp/collect.err; echo "exit=$?"` 뒤에 `/tmp/collect.json`을 Read로 연다. 출력 예시(spec "설계 2"의 JSON), `feeds[].ok`·`candidates[]` 필드 뜻. 종료 코드 1이고 파일이 JSON이면 수집 실패다: `candidates`는 쓰고, `feeds`의 실패 줄을 요약에 적고, 끝까지 실린 기사가 없으면 파일·커밋·알림 없이 멈춘다. 파일이 비었거나 JSON이 아니면 스크립트 오류다: `/tmp/collect.err`의 내용을 요약에 적고 바로 멈춘다.
+- 4단계: 보조 검색은 피드가 덮지 못하는 범위 셋(규제·소송·수출 통제 / M&A·투자 유치·IPO / 사고)과 `watchlist` 종목을 WebSearch `mode: "extended"`로 찾는다. 검색어에 `searchDates`의 날짜를 큰따옴표로 묶어 넣는다. 예 3개(`Nvidia export controls "December 3, 2026"` 꼴). 따옴표 없는 날짜와 `standard` 모드는 몇 달 전 기사를 준다는 이유 한 줄. 횟수: 범위 셋을 각각 한 번 이상 찾되 검색어의 날짜를 돌려 써서 `searchDates`의 모든 날짜가 한 번 이상 들어가게 한다. 전체 6~12번이다. `watchlist`가 비면 종목 검색은 건너뛴다. 포함 범위 여섯 가지와 제외 목록은 5단계의 거르는 기준으로 옮기고, 기존의 "각 범위를 한 번 이상 검색한다"는 지운다(여섯 범위 가운데 셋은 피드가 덮는다).
+- 5단계: 후보를 제목·설명으로 먼저 거른다. 포함 범위 여섯 가지에 들고 상장사 주가에 닿는 것만 열고, 여는 기사는 20개까지다. 발행 시각 규칙을 출처별로 나눈다: 피드 후보는 `candidates[].publishedAt`을 그대로 쓰고 페이지에서 다시 확인하지 않는다. 검색으로 찾은 기사는 `node scripts/articleMeta.mts <url>`의 `publishedAt`을 쓰고, 종료 코드 1이면 본문에 시간대와 함께 적힌 최초 발행 시각이 있을 때만 그 값을 쓰며 없으면 버린다. 본문이 열리지 않으면 버리되 같은 사건의 다른 후보를 연다. 기존 규칙 가운데 남기는 것: 한 URL은 한 번만 연다, `previous.urls`, 같은 사건은 원문에 가까운 하나, 직전 브리핑 사건의 후속 기사 처리, 본문에 있는 내용만 쓴다, 시황·주간 회고·전망·칼럼·뉴스레터 제외, 재게시 사이트, 유료 벽, 비상장사 기사, AI 자동 요약 사이트, 회사 발표문·공시, 버린 후보 수와 이유 세기. 기존 규칙 가운데 고치는 것: 페이지에서 발행 시각을 확인하지 못하면 버린다는 문장들은 검색 기사용 규칙으로만 남긴다. 재게시 사이트와 회사 발표문·공시 규칙도 같다: 피드 후보이면 발행 시각은 피드 값을 쓰고(원 출처 페이지의 발행 시각을 요구하지 않는다), 재게시 사이트(Yahoo Finance 모음 링크 등)는 원 출처 기사를 열어 본문을 확인한다. 위 두 목록에 없는 기존 규칙은 그대로 둔다(검색 기사의 발행 시각이 `since` 이전이면 버린다, 수정 시각을 발행 시각으로 쓰지 않는다, 요일만으로 시각을 정하지 않는다, 기준을 낮춰 채우지 않는다, 검색 결과의 연도가 올해가 아니면 버린다, 매일 같은 검색어만 쓰지 않는다 등).
 - 7단계: 0건 브리핑은 `collect.mts`가 종료 코드 0이었고 후보를 다 걸러 남은 것이 없을 때만 쓴다.
 - 11단계: 기존 항목에 피드별 성공·실패(실패한 피드 이름과 오류), 후보 수, 연 기사 수, 보조 검색 횟수를 더한다. 끝 시각은 `node -e "console.log(new Date().toISOString())"`로 잰다.
 - 공통 규칙의 "날짜와 현재 시각은 `date` 명령이 아니라 2단계 출력을 쓴다"는 그대로 두고, 끝 시각만 위 명령으로 잰다고 덧붙인다.
-- 6·8·9·10단계(작성·검증·커밋·알림)의 내용은 번호만 바꾸고 그대로 둔다.
+- 6·8·9·10단계(작성·검증·커밋·알림)의 내용은 번호만 바꾸고 그대로 둔다. 예외 하나: 작성 단계의 `publishedAt` 필드 설명을 "피드 후보는 `candidates[].publishedAt`, 검색 기사는 5단계에서 확정한 발행 시각"으로 고친다.
 
 - [ ] **Step 2: 지시문 자체 점검**
 
@@ -322,9 +335,10 @@ Expected: 본문이 가리키는 단계 번호가 모두 새 제목과 맞는다
 
 - "구조" 2번: 에이전트가 `scripts/collect.mts`로 매체 RSS에서 직전 브리핑 이후 기사 후보를 받고, 피드가 덮지 못하는 범위는 검색으로 보충한다는 것. 검색으로 찾은 기사의 발행 시각은 `scripts/articleMeta.mts`가 읽는다는 것.
 - "종목과 선별 기준 고치기": `config/feeds.json`(피드 목록, 키워드, Yahoo Finance 티커) 한 줄. 고친 뒤 `node scripts/collect.mts --force`로 확인한다는 것.
-- "알림이 안 온 날": "피드 절반 이상이 실패해 수집이 멈췄다. 로그의 실행 요약에 실패한 피드가 적혀 있다" 한 줄.
+  이 절 끝의 "둘 다 Claude Code에 시켜서 고쳐도 된다"는 "셋 다"로 고친다.
+- "알림이 안 온 날": "성공한 피드가 절반에 못 미쳤고 실린 기사도 없어 멈췄다. 로그의 실행 요약에 실패한 피드가 적혀 있다" 한 줄.
 
-- [ ] **Step 4: 통과 확인** — `pnpm test`, `pnpm lint`, `pnpm exec prettier --check prompts/daily-brief.md README.md`
+- [ ] **Step 4: 통과 확인** — `pnpm test`, `pnpm lint`. 두 문서는 고치기 전부터 `prettier --check`에 걸리므로 prettier로 다시 쓰지 않는다.
 
 - [ ] **Step 5: 커밋**
 

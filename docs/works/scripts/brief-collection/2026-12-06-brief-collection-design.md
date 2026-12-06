@@ -92,7 +92,7 @@
 - 후보 조건: `since < publishedAt <= now`, 키워드 조건(`filter`), URL이 `previous.urls`에 없음, URL 중복 없음(먼저 본 것을 남긴다).
 - `candidates`는 발행 시각이 늦은 순이다. 150개에서 자른다.
 - `kept`는 그 피드에서 후보가 된 수다.
-- 종료 코드: 개장일이 아니면(`--force` 없음) `{"tradingDay": false, "reason": ...}`만 내고 0. 성공한 피드가 전체의 절반 미만이거나 받은 항목 합계가 0이면 수집 실패다: 같은 JSON(`feeds`와 그때까지의 `candidates` 포함)을 stdout에 내고 1로 끝난다. 그 밖은 0이다. 피드는 건강한데 `since` 이후 항목이 없어 `candidates`가 비는 것은 실패가 아니다(0).
+- 종료 코드: 개장일이 아니면(`--force` 없음) `{"tradingDay": false, "reason": ...}`만 내고 0. 성공한 피드(요청이 되고 항목을 1개 이상 준 피드. 200으로 차단 페이지를 준 피드는 성공이 아니다)가 전체의 절반 미만이면 수집 실패다: 같은 JSON(`feeds`와 그때까지의 `candidates` 포함)을 stdout에 내고 1로 끝난다. 그 밖은 0이다. 피드는 건강한데 `since` 이후 항목이 없어 `candidates`가 비는 것은 실패가 아니다(0).
 - 클라우드 환경에서 이 피드들이 열리는지는 이 설계에서 확인하지 못했다. `docs/routine-check.md`에 따르면 네트워크 Full 환경에서 Bash의 외부 요청(exp.host)은 된다. 매체별 차단은 위 절반 규칙과 피드별 `ok: false`로 견딘다.
 - 순수 함수(파싱, 키워드 맞춤, 후보 거르기)는 `scripts/lib/feeds.mts`에 두고 `node:test`로 시험한다. 네트워크는 `collect.mts`만 건드린다.
 
@@ -114,7 +114,7 @@
 
 - 첫 문단: 지어내지 않는다는 원칙은 그대로 두고, "0건인 것은 실패가 아니다"를 "후보를 모두 확인하고도 기준에 맞는 것이 없을 때만 0건이다. 수집이 실패한 날은 0건 브리핑을 쓰지 않고 멈춘다"로 바꾼다.
 - 수집 단계: `node scripts/collect.mts`를 먼저 돌린다. 종료 코드 1이어도 출력의 `candidates`는 쓴다. 이때는 출력의 `feeds`를 요약에 적고, 피드 후보와 아래 보조 검색을 합쳐 실린 기사가 하나도 없으면 0건 브리핑을 쓰지 않고 파일·커밋·알림 없이 멈춘다.
-- 보조 검색(WebSearch): 피드가 덮지 못하는 범위(규제·소송·수출 통제, M&A·IPO, 사고, `watchlist` 종목)를 찾는다. `mode`는 `extended`, 검색어에는 `searchDates`의 날짜를 큰따옴표로 묶어 넣는다(`Nvidia export controls "December 3, 2026"`). 따옴표 없는 날짜와 `standard` 모드는 옛 기사를 준다는 것을 한 줄로 적는다. 횟수는 곱이 아니라 합집합이다: 범위 넷(과 `watchlist` 종목)을 각각 한 번 이상 찾되, 검색어의 날짜를 돌려 써서 `searchDates`의 모든 날짜가 한 번 이상 들어가게 한다. 전체 6~12번이다.
+- 보조 검색(WebSearch): 피드가 덮지 못하는 범위(규제·소송·수출 통제, M&A·IPO, 사고, `watchlist` 종목)를 찾는다. `mode`는 `extended`, 검색어에는 `searchDates`의 날짜를 큰따옴표로 묶어 넣는다(`Nvidia export controls "December 3, 2026"`). 따옴표 없는 날짜와 `standard` 모드는 옛 기사를 준다는 것을 한 줄로 적는다. 횟수는 곱이 아니라 합집합이다: 범위 셋(과 `watchlist` 종목)을 각각 한 번 이상 찾되, 검색어의 날짜를 돌려 써서 `searchDates`의 모든 날짜가 한 번 이상 들어가게 한다. 전체 6~12번이다.
 - 확인 단계:
   - 피드 후보의 `publishedAt`은 그대로 쓴다. 페이지에서 발행 시각을 다시 확인하지 않는다.
   - 검색으로 찾은 기사는 `node scripts/articleMeta.mts <url>`의 `publishedAt`을 쓴다. 종료 코드 1이면 페이지 본문에 시간대와 함께 적힌 최초 발행 시각이 있을 때만 그 값을 쓰고, 없으면 버린다.
@@ -127,7 +127,7 @@
 
 ### 6. README
 
-"구조" 절에 수집 스크립트를, "종목과 선별 기준 고치기" 절에 `config/feeds.json`을, "알림이 안 온 날" 절에 "피드가 모두 실패해 멈췄다"를 더한다. 사람이 읽는 문서라 `natural-korean`을 따른다.
+"구조" 절에 수집 스크립트를, "종목과 선별 기준 고치기" 절에 `config/feeds.json`을, "알림이 안 온 날" 절에 "성공한 피드가 절반에 못 미쳤고 실린 기사도 없어 멈췄다"를 더한다. 사람이 읽는 문서라 `natural-korean`을 따른다.
 
 ## 제약
 
