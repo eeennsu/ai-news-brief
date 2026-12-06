@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-07",
+  "generatedAt": "2026-12-07T07:37:34+09:00",
+  "items": [
+    {
+      "title": "Neoclouds, chip stocks plunge as WSJ reports OpenAI fourth-quarter revenue weakness",
+      "summary": "WSJ 보도에 따르면 OpenAI의 11월 말 연환산 매출은 약 500억 달러로 내부 4분기 목표보다 약 20% 낮았고 9월 말과 거의 같은 수준이다. 4일(금) 나스닥은 2.37% 하락했고 CoreWeave 12.23%, Nebius 11.49%, ARM 10.15%, AMD 8.01%, 브로드컴 7.82% 등 네오클라우드와 반도체주가 급락했다. AI 투자 수요 둔화 우려가 관련주 전반으로 번질 수 있다는 신호다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/04/openai-revenue-target-wsj.html",
+      "publishedAt": "2026-12-04T18:13:38+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "CRWV", "name": "코어위브", "verdict": "negative", "strength": "strong", "reason": "기사에 따르면 금요일 12.23% 하락했다.", "watch": null },
+        { "market": "US", "ticker": "AVGO", "name": "브로드컴", "verdict": "negative", "strength": "strong", "reason": "기사에 따르면 금요일 7.82% 하락했다.", "watch": null },
+        { "market": "US", "ticker": "AMD", "name": "AMD", "verdict": "negative", "strength": "strong", "reason": "기사에 따르면 금요일 8.01% 하락했다.", "watch": null },
+        { "market": "KR", "ticker": "000660", "name": "SK하이닉스", "verdict": "negative", "strength": "weak", "reason": "엔비디아 HBM 주 공급사라 AI 칩주 약세와 AI 수요 둔화 우려의 영향을 받을 수 있다.", "watch": null },
+        { "market": "KR", "ticker": "005930", "name": "삼성전자", "verdict": "negative", "strength": "weak", "reason": "HBM 등 AI 메모리 공급사라 미국 AI 반도체주 약세의 영향을 받을 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Nvidia delays 10-Q report, investigates ex-sales chief for relationship with customer",
+      "summary": "엔비디아가 분기 보고서(10-Q)를 기한 내 내지 못하며 2006년 9월 이후 처음으로 제출이 늦어졌고, 재무보고 내부통제에서 중대한 취약점을 발견했다고 밝혔다. 이사회는 젠슨 황 CEO와 Megaspeed 전 임원의 관계, 수출 통제 위반 여부 등을 조사 중이다. 4일 주가는 약 8% 하락했고 시간외에서 1% 가량 더 밀렸다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+      "publishedAt": "2026-12-05T06:50:39+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "strong", "reason": "10-Q 지연과 내부통제 중대 취약점 인정으로 4일 약 8% 하락했다.", "watch": null },
+        { "market": "KR", "ticker": "000660", "name": "SK하이닉스", "verdict": "negative", "strength": "weak", "reason": "엔비디아 HBM 주 공급사라 엔비디아 불확실성의 영향을 받을 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "No evidence Huang, Nvidia committed a crime but investigation continues, Attorney General Todd Blanche says",
+      "summary": "블랜치 법무장관은 엔비디아와 젠슨 황이 미국 법을 어겼다는 증거는 없다고 밝혔지만 수출 관행에 대한 수사는 계속된다고 했다. 연방 당국은 제한 대상 엔비디아 칩 탑재 서버의 중국 유출 가능성을 조사 중이며, 엔비디아는 협조하면서 최고준법책임자 직책을 신설했다. 형사 책임 우려는 다소 덜었지만 조사 불확실성은 남아 있다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/06/no-evidence-huang-nvidia-committed-crime-but-probe-continues-blanche.html",
+      "publishedAt": "2026-12-07T05:12:30+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "neutral", "strength": "medium", "reason": "범죄 증거는 없다는 발언은 긍정적이나 수출 수사는 계속된다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Anthropic to join Nasdaq-100 Index under fast-entry rules for newly listed companies",
+      "summary": "Anthropic(ANT)이 신규 상장사 패스트 엔트리 규정에 따라 12월 21일 개장 전 나스닥-100에 편입된다. 3일 주가는 8% 오른 121.04달러로 마감했고 시간외에서 약 2% 더 올랐다. 나스닥-100 추종 자산이 800억 달러 이상이라 편입 시 지수 펀드와 ETF의 신규 매수 수요가 생길 수 있다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/03/anthropic-will-join-the-nasdaq-100-on-dec-21.html",
+      "publishedAt": "2026-12-04T10:18:19+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "ANT", "name": "앤트로픽", "verdict": "positive", "strength": "strong", "reason": "나스닥-100 편입으로 지수 추종 자금의 신규 매수 수요가 생길 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "TSMC adds $100 billion to Arizona chipmaking buildout ahead of Trump speech",
+      "summary": "TSMC가 애리조나 피닉스 캠퍼스 5공장 기공식에서 1,000억 달러를 추가 투자해 총투자액을 2,650억 달러로 늘렸다. 부지에는 첨단 패키징 공장도 최소 2곳 들어서며, 애플·AMD·브로드컴·퀄컴 경영진이 참석했다. 미국 내 첨단 칩 생산 확대는 TSMC와 주요 고객사의 공급망 안정에 관련된다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html",
+      "publishedAt": "2026-12-05T04:08:07+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "TSM", "name": "TSMC", "verdict": "positive", "strength": "medium", "reason": "애리조나에 1,000억 달러를 추가 투자해 미국 내 생산과 패키징 기반을 넓힌다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Bitcoin trades below $41,000, cut in half in one month from AI encryption fears",
+      "summary": "비트코인이 토요일 장중 40,906달러까지 떨어져 11월 4일 대비 약 50% 하락했다. NSA가 AI 프런티어 모델이 암호 체계를 위협할 수 있다며 기업들에 암호화 업그레이드를 촉구한 것이 배경이다. 비트코인 보유사 Strategy(MSTR)는 한 달 새 50%, 이번 주에만 21% 하락했다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/05/bitcoin-ai-encryption-quantum-risk.html",
+      "publishedAt": "2026-12-06T00:23:35+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "MSTR", "name": "스트래티지", "verdict": "negative", "strength": "strong", "reason": "비트코인 급락으로 한 달 새 50%, 이번 주 21% 하락했다.", "watch": null }
+      ]
+    },
+    {
+      "title": "AI-wielding crooks help themselves to DoorDash user data",
+      "summary": "DoorDash가 11월에 발견한 침해 사고를 12월 3일 공개했으며, 공격자가 자동화된 AI 도구를 쓴 정황이 있다고 밝혔다. 이름, 이메일, 전화번호, 배달 위치가 노출됐고 비밀번호와 결제카드 정보는 노출되지 않았다. 피해 규모는 공개되지 않았다.",
+      "source": "The Register",
+      "url": "https://www.theregister.com/cyber-crime/2026/12/04/ai-wielding-crooks-help-themselves-to-doordash-user-data/5314694",
+      "publishedAt": "2026-12-04T23:46:00+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "DASH", "name": "도어대시", "verdict": "negative", "strength": "weak", "reason": "개인정보 유출 사고가 공개됐으나 결제 정보는 노출되지 않았고 규모는 미공개다.", "watch": null }
+      ]
+    }
+  ]
+}
