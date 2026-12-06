@@ -14,12 +14,13 @@
 
 ### 이 세션에서 확인
 
-- [ ] `pnpm test`, `pnpm typecheck`, `pnpm lint`가 통과한다
-- [ ] `node scripts/collect.mts --force`가 종료 코드 0으로 `since` 이후 후보를 1개 이상 낸다
-- [ ] `node scripts/context.mts --force` 출력에 `searchDates`가 있고 기존 키가 그대로다
-- [ ] `node scripts/articleMeta.mts <피드 후보 URL>`이 KST 발행 시각을 낸다
-- [ ] 새 지시문을 처음 보는 Sonnet 에이전트가 따라(`--force`, 커밋·push·알림 제외) 1건 이상의 브리핑을 만들고 `validateBrief`가 `OK`를 낸다
-- [ ] 그 브리핑의 기사마다 URL이 열리고 제목·발행 시각이 원문과 맞는다
+- [x] `pnpm test`, `pnpm typecheck`, `pnpm lint`가 통과한다 — 본 것: 2026-12-06 `pnpm test` pass 56 · fail 0, typecheck·lint 종료 코드 0
+- [x] `node scripts/collect.mts --force`가 종료 코드 0으로 `since` 이후 후보를 1개 이상 낸다 — 본 것: 종료 코드 0, 피드 17/17 ok, 후보 150(truncated 22), 전부 `+09:00`이고 `since` 2026-12-04T07:37:56+09:00보다 늦음
+- [x] `node scripts/context.mts --force` 출력에 `searchDates`가 있고 기존 키가 그대로다 — 본 것: 키 now,date,tradingDay,since,searchDates,previous,watchlist, searchDates December 3~6, 2026
+- [x] `node scripts/articleMeta.mts <피드 후보 URL>`이 KST 발행 시각을 낸다 — 본 것: CNBC ai-engineering-jobs 기사 → `2026-12-06T15:00:01+09:00`, from article:published_time, 종료 코드 0
+- [x] 새 지시문을 처음 보는 Sonnet 에이전트가 따라(`--force`, 커밋·push·알림 제외) 1건 이상의 브리핑을 만들고 `validateBrief`가 `OK`를 낸다 — 본 것: 2회차(커밋 3a80778 지시문) 7건, `validateBrief` OK, 연 기사 19, 보조 검색 9번, 약 3분
+- [x] 그 브리핑의 기사마다 URL이 열리고 제목·발행 시각이 원문과 맞는다 — 본 것: 7건 모두 HTTP 200, `publishedAt`이 페이지 `article:published_time`·JSON-LD와 같음, 제목은 og:title과 같음(1회차에서 CNBC 피드 시각이 수정 시각인 것을 찾아 3a80778로 고침)
+- [ ] (발견) DIGITIMES 유료 벽 기사를 도입부만으로 요약해 실었다. 지시문은 유료 벽을 버리라고 한다 — 실패: 2회차 7건 중 2건(CoreWeave 대출, H200 OEM) — 남김: away 모드, 공개 도입부를 본문으로 볼지는 사람 판단
 
 ### 다른 환경·조건 필요
 

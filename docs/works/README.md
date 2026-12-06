@@ -9,7 +9,7 @@
 
 | 작업 | 상태 | 마지막 날짜 | 한 줄 설명 |
 | --- | --- | --- | --- |
-| [brief-collection](scripts/brief-collection/) | 진행 중 | 2026-12-06 | 0건 브리핑 원인 수정: RSS 수집 스크립트와 지시문 개편 |
+| [brief-collection](scripts/brief-collection/) | 진행 중 | 2026-12-06 | 0건 브리핑 원인 수정: RSS 수집 스크립트와 지시문 개편. 남음 5(이 세션 1, main 머지·push 뒤 클라우드 1, 실기기 1, 사람만 판단 2) |
 
 ## 기존 기록
 
