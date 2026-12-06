@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findPreviousDate, getSince, getTradingDay } from './context.mts';
+import { findPreviousDate, getSearchDates, getSince, getTradingDay } from './context.mts';
 
 const holidays = {
   source: 'https://open.krx.co.kr',
@@ -56,3 +56,26 @@ test('직전 개장일 뒤에 휴장일이 끼어도 직전 브리핑이 하한�
     getSince('2026-12-24T07:37:00+09:00', '2026-12-28T07:37:00+09:00', holidays),
     '2026-12-24T07:37:00+09:00',
   ));
+test('검색 날짜는 since의 미국 동부 날짜부터 date까지다', () => {
+  assert.deepEqual(getSearchDates('2026-12-03T07:38:25+09:00', '2026-12-04'), [
+    'December 2, 2026',
+    'December 3, 2026',
+    'December 4, 2026',
+  ]);
+  assert.deepEqual(getSearchDates('2026-12-04T07:37:56+09:00', '2026-12-07'), [
+    'December 3, 2026',
+    'December 4, 2026',
+    'December 5, 2026',
+    'December 6, 2026',
+    'December 7, 2026',
+  ]);
+  assert.deepEqual(getSearchDates('2026-12-03T12:00:00+09:00', '2026-12-04'), [
+    'December 2, 2026',
+    'December 3, 2026',
+    'December 4, 2026',
+  ]);
+  assert.deepEqual(getSearchDates('2026-12-31T20:00:00+09:00', '2027-01-01'), [
+    'December 31, 2026',
+    'January 1, 2027',
+  ]);
+});

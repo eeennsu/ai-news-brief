@@ -47,3 +47,17 @@ export const getSince = (
   const lowerBound = getPreviousTradingDayStart(now, holidays);
   return dayjs(since).isBefore(lowerBound) ? lowerBound.format() : since;
 };
+
+// 미국 동부 날짜를 since에서 14시간을 뺀 KST 날짜로 근사한다(서머타임 때는 범위가 하루 넓어질 뿐이다).
+const US_EASTERN_OFFSET_HOURS = 14;
+
+export const getSearchDates = (since: string, date: string): string[] => {
+  const dates: string[] = [];
+  const end = dayjs.utc(date);
+  let day = dayjs.utc(toKst(since).subtract(US_EASTERN_OFFSET_HOURS, 'hour').format('YYYY-MM-DD'));
+  while (!day.isAfter(end)) {
+    dates.push(day.format('MMMM D, YYYY'));
+    day = day.add(1, 'day');
+  }
+  return dates;
+};
