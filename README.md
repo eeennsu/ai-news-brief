@@ -5,7 +5,7 @@
 ## 구조
 
 1. 예약 작업 `ai-news-brief`가 평일 07:37 KST(cron `37 22 * * 0-4`, UTC)에 클라우드 환경 `ai-news-brief`에서 돈다. 모델은 claude-sonnet-5-5다.
-2. 에이전트가 `prompts/daily-brief.md`를 따라 `scripts/context.mts`로 날짜와 직전 브리핑을 읽는다. 이어서 `scripts/collect.mts`로 매체 RSS에서 직전 브리핑 이후의 기사 후보를 받고, 피드가 덮지 못하는 범위는 검색으로 보충해 `briefs/<date>.json`을 쓴다. 검색으로 찾은 기사의 발행 시각은 `scripts/articleMeta.mts`가 페이지에서 읽는다.
+2. 에이전트가 `prompts/daily-brief.md`를 따라 `scripts/context.mts`로 날짜와 직전 브리핑을 읽는다. 이어서 `scripts/collect.mts`로 매체 RSS에서 직전 브리핑 이후의 기사 후보를 받고, 피드가 덮지 못하는 범위는 검색으로 보충해 `briefs/<date>.json`을 쓴다. 열어 본 기사의 발행 시각은 `scripts/articleMeta.mts`가 페이지에서 읽는다.
 3. `scripts/validateBrief.mts`로 검증하고 main에 커밋·push한 뒤 `scripts/sendPush.mts`가 Expo 푸시를 보낸다. 9:00 KST가 지나면 알림은 보내지 않는다.
 4. 앱은 알림으로 열면 푸시에 실린 SHA, 그냥 열면 main 최신 SHA로 고정한 GitHub raw URL에서 브리핑을 읽는다.
 

@@ -102,7 +102,7 @@
 
 ### 3. `scripts/articleMeta.mts`와 `scripts/lib/articleMeta.mts`
 
-실행: `node scripts/articleMeta.mts <url>`. WebSearch로 찾은(피드에 없는) 기사의 발행 시각을 HTML에서 읽는다.
+실행: `node scripts/articleMeta.mts <url>`. 에이전트가 연 기사(피드 후보와 WebSearch 기사 모두)의 발행 시각을 HTML에서 읽는다.
 
 - 읽는 순서: `<meta property="article:published_time">`, JSON-LD의 `datePublished`, `<meta name="pubdate|publishdate|date|parsely-pub-date|sailthru.date" ...>`, `<meta itemprop="datePublished">`. 속성 순서(`content`가 앞이든 뒤든)를 가리지 않는다.
 - 시간대가 있는 값만 받는다. stdout은 `{"url": "...", "publishedAt": "<KST ISO>", "from": "article:published_time"}`이고 종료 코드 0이다. 못 찾으면 `{"url": "...", "publishedAt": null}`와 종료 코드 1이다. 요청 실패(HTTP 오류, 시간 초과 15초)는 `{"url": "...", "error": "..."}`와 종료 코드 1이다.
@@ -120,7 +120,7 @@
 - 수집 단계: `node scripts/collect.mts`를 먼저 돌린다. 종료 코드 1이어도 출력의 `candidates`는 쓴다. 이때는 출력의 `feeds`를 요약에 적고, 피드 후보와 아래 보조 검색을 합쳐 실린 기사가 하나도 없으면 0건 브리핑을 쓰지 않고 파일·커밋·알림 없이 멈춘다.
 - 보조 검색(WebSearch): 피드가 덮지 못하는 범위(규제·소송·수출 통제, M&A·IPO, 사고, `watchlist` 종목)를 찾는다. `mode`는 `extended`, 검색어에는 `searchDates`의 날짜를 큰따옴표로 묶어 넣는다(`Nvidia export controls "December 3, 2026"`). 따옴표 없는 날짜와 `standard` 모드는 옛 기사를 준다는 것을 한 줄로 적는다. 횟수는 곱이 아니라 합집합이다: 범위 셋(과 `watchlist` 종목)을 각각 한 번 이상 찾되, 검색어의 날짜를 돌려 써서 `searchDates`의 모든 날짜가 한 번 이상 들어가게 한다. 전체 6~12번이다.
 - 확인 단계:
-  - 피드 후보의 `publishedAt`은 그대로 쓴다. 페이지에서 발행 시각을 다시 확인하지 않는다.
+  - 피드 후보도 연 기사마다 `node scripts/articleMeta.mts <url>`을 실행한다. 종료 코드 0이면 그 `publishedAt`을 쓰고 `since` 이전이면 버린다. 종료 코드 1이면 `candidates[].publishedAt`(피드 값)을 쓴다.
   - 검색으로 찾은 기사는 `node scripts/articleMeta.mts <url>`의 `publishedAt`을 쓴다. 종료 코드 1이면 페이지 본문에 시간대와 함께 적힌 최초 발행 시각이 있을 때만 그 값을 쓰고, 없으면 버린다.
   - 본문 확인(WebFetch)은 그대로다. 본문이 열리지 않으면(403·유료 벽) 버리되, 같은 사건을 다룬 다른 후보가 있으면 그것을 연다.
   - 후보가 많으면 제목과 설명으로 먼저 거른다. 포함 범위 여섯 가지에 들고 상장사 주가에 닿는 것만 연다. 연 기사 수의 상한은 20개다.
@@ -149,7 +149,7 @@
 ## 가정
 
 - 수집 방식 — 고른 것: RSS 스크립트 — 버린 것: 지시문만 고치기, 뉴스 API — 이유: 위 "접근" 표.
-- 피드 발행 시각을 `publishedAt`으로 신뢰 — 버린 것: 페이지에서 다시 확인 — 이유: 페이지 확인이 후보를 버리는 가장 흔한 이유였고, 피드 값은 매체가 낸 기계 판독 값이다. 피드 시각이 수정 시각인 매체가 있으면 `since` 판정이 느슨해질 수 있다.
+- 피드 후보도 `articleMeta`로 발행 시각 확인(실패하면 피드 값) — 버린 것: 피드 발행 시각을 그대로 신뢰 — 이유: 2026-12-06 시험 실행에서 CNBC 피드 시각이 수정 시각이었다(최대 13시간 늦음). 수정 시각을 쓰면 `since` 이전 기사가 새 기사로 통과한다.
 - 수집 실패 때 — 고른 것: 파일·커밋·알림 없이 멈춤 — 버린 것: 실패 알림 푸시 — 이유: README의 "알림이 안 온 날은 로그를 본다" 관례와 맞고, 실패 알림은 앱 스키마나 푸시 문구 변경이 필요하다.
 - 0건 브리핑의 알림 — 고른 것: 지금처럼 보냄 — 버린 것: 0건이면 알림 생략 — 이유: 알림이 안 온 날을 실패로 읽는 관례를 지킨다. 수집이 고쳐지면 0건은 드물다.
 - 앱·스키마 — 고른 것: 안 바꿈 — 버린 것: 브리핑에 수집 통계 필드 추가 — 이유: APK 재빌드와 `feat/redesign` 충돌을 피한다.
