@@ -77,6 +77,8 @@
 {
   "since": "2026-12-04T07:37:56+09:00",
   "now": "2026-12-07T07:37:40+09:00",
+  "truncated": 42,
+  "oldestKept": "2026-12-06T02:15:00+09:00",
   "feeds": [{ "name": "CNBC", "url": "https://...", "ok": true, "fetched": 30, "kept": 4 },
             { "name": "Bloomberg", "url": "https://...", "ok": false, "error": "HTTP 403" }],
   "candidates": [{ "title": "...", "url": "https://...", "source": "CNBC",
@@ -91,6 +93,8 @@
 - 링크는 https만 받는다. 추적용 쿼리 `?.tsrc=rss`, `utm_*`는 지운다.
 - 후보 조건: `since < publishedAt <= now`, 키워드 조건(`filter`), URL이 `previous.urls`에 없음, URL 중복 없음(먼저 본 것을 남긴다).
 - `candidates`는 발행 시각이 늦은 순이다. 150개에서 자른다.
+- `truncated`는 150개 상한으로 잘려 나간 후보 수(없으면 0)다. 지시문은 0보다 크면 보조 검색 날짜에 `since`부터 `oldestKept`까지를 넣게 한다.
+- `oldestKept`는 남은 후보 가운데 가장 오래된 `publishedAt`이고, 후보가 없으면 `null`이다.
 - `kept`는 그 피드에서 후보가 된 수다.
 - 종료 코드: 개장일이 아니면(`--force` 없음) `{"tradingDay": false, "reason": ...}`만 내고 0. 성공한 피드(요청이 되고 항목을 1개 이상 준 피드. 200으로 차단 페이지를 준 피드는 성공이 아니다)가 전체의 절반 미만이면 수집 실패다: 같은 JSON(`feeds`와 그때까지의 `candidates` 포함)을 stdout에 내고 1로 끝난다. 그 밖은 0이다. 피드는 건강한데 `since` 이후 항목이 없어 `candidates`가 비는 것은 실패가 아니다(0).
 - 클라우드 환경에서 이 피드들이 열리는지는 이 설계에서 확인하지 못했다. `docs/routine-check.md`에 따르면 네트워크 Full 환경에서 Bash의 외부 요청(exp.host)은 된다. 매체별 차단은 위 절반 규칙과 피드별 `ok: false`로 견딘다.

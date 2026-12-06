@@ -68,12 +68,14 @@ stdout은 JSON이다.
 node scripts/collect.mts > /tmp/collect.json 2>/tmp/collect.err; echo "exit=$?"
 ```
 
-그다음 `/tmp/collect.json`을 Read로 연다. 출력은 JSON이다.
+그다음 `/tmp/collect.json`을 Read로 연다. 파일이 크면 offset/limit으로 끝까지 나눠 읽는다. 출력은 JSON이다.
 
 ```json
 {
   "since": "2026-12-04T07:37:56+09:00",
   "now": "2026-12-07T07:37:40+09:00",
+  "truncated": 42,
+  "oldestKept": "2026-12-06T02:15:00+09:00",
   "feeds": [
     { "name": "CNBC", "url": "https://...", "ok": true, "fetched": 30, "kept": 4 },
     { "name": "Bloomberg", "url": "https://...", "ok": false, "error": "HTTP 403" }
@@ -92,8 +94,9 @@ node scripts/collect.mts > /tmp/collect.json 2>/tmp/collect.err; echo "exit=$?"
 
 - `feeds[].ok`: 피드를 받아 항목을 읽었으면 `true`, 아니면 `false`와 `error`다. `fetched`는 피드의 항목 수, `kept`는 그 피드에서 후보가 된 수다. `ok: true`여도 `fetched`가 0이면 실패로 센다.
 - `candidates[]`: `since` 이후에 발행되고 `previous.urls`에 없는 기사다. 발행 시각이 늦은 순이다. `publishedAt`은 피드가 준 값을 KST로 바꾼 것이고, `description`은 피드 설명을 300자에서 자른 것이다.
+- `truncated`: 후보가 150개를 넘어 잘려 나간 기사 수다. 0이면 잘리지 않았다. `oldestKept`: 남은 후보 가운데 가장 오래된 `publishedAt`이고, 후보가 없으면 `null`이다. `truncated`가 0보다 크면 `oldestKept`보다 이전에 발행된 기사가 `since`까지 후보에서 빠져 있다.
 - 종료 코드 0이면 수집 성공이다. `candidates`가 비어도 성공이다.
-- 종료 코드 1이고 파일이 JSON이면 수집 실패다. 성공한 피드가 절반 미만이다. `candidates`는 그대로 쓰고, `feeds`의 실패 줄(`ok: false`의 이름과 오류, `fetched`가 0인 줄)을 마지막 실행 요약에 적는다. 끝까지 실린 기사가 없으면 0건 브리핑을 쓰지 않는다. 7단계의 수집 실패 규칙에 따라 파일·커밋·알림 없이 11단계로 간다.
+- 종료 코드 1이고 파일이 JSON이면 수집 실패다. 성공한 피드가 절반 미만이다. `candidates`는 그대로 쓰고, `feeds`의 실패 줄(`ok: false`의 이름과 오류, `fetched`가 0인 줄)을 마지막 실행 요약에 적는다. 여기서 멈추지 않고 `candidates`로 4~6단계를 이어 간다. 그래도 실릴 기사가 하나도 남지 않으면 0건 브리핑을 쓰지 않고 7단계의 수집 실패 규칙에 따라 파일·커밋·알림 없이 11단계로 간다.
 - 파일이 비었거나 JSON이 아니면 스크립트 오류다. `/tmp/collect.err`의 내용을 마지막 실행 요약에 적고 바로 멈춘다.
 
 ## 4단계: 보조 검색
@@ -112,6 +115,8 @@ node scripts/collect.mts > /tmp/collect.json 2>/tmp/collect.err; echo "exit=$?"
 - `엔비디아 AI news "December 4, 2026"` (종목 이름은 `watchlist`의 `name`)
 
 따옴표 없는 날짜(`December 3 2026`)와 `standard` 모드는 몇 달 전 기사를 앞에 준다.
+
+3단계의 `truncated`가 0보다 크면 `searchDates` 가운데 `since`가 속한 날짜부터 `oldestKept`가 속한 날짜까지(미국 동부 날짜 기준)를 검색어에 반드시 넣는다. 150개 상한에 잘린 구간을 검색으로 메우기 위해서다.
 
 횟수는 범위 셋을 각각 한 번 이상 찾되, 검색어의 날짜를 돌려 써서 `searchDates`의 모든 날짜가 한 번 이상 들어가게 한다. 전체 6~12번이다. 매일 같은 검색어만 쓰지 말고 그날 상황에 맞게 바꾼다. 검색 결과의 제목이나 요약에 보이는 연도가 올해가 아니면 버린다.
 

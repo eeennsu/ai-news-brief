@@ -59,12 +59,15 @@ if (!trading.tradingDay) {
     }
   });
 
-  const candidates = selectCandidates(all, {
+  const eligible = selectCandidates(all, {
     since,
     now,
     previousUrls: previous?.items.map((item) => item.url) ?? [],
-    limit: CANDIDATE_LIMIT,
+    limit: Infinity,
   });
+  const candidates = eligible.slice(0, CANDIDATE_LIMIT);
+  const truncated = eligible.length - candidates.length;
+  const oldestKept = candidates.at(-1)?.publishedAt ?? null;
 
   const rows = results.map((result, index) => {
     const feed = feeds[index] as Feed;
@@ -78,6 +81,6 @@ if (!trading.tradingDay) {
     };
   });
 
-  process.stdout.write(`${JSON.stringify({ since, now, feeds: rows, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ since, now, truncated, oldestKept, feeds: rows, candidates }, null, 2)}\n`);
   process.exitCode = isCollectionFailed(rows) ? 1 : 0;
 }

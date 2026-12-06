@@ -45,6 +45,7 @@ pnpm typecheck
 - 휴장일 목록이 올해를 덮지 않아 멈췄다.
 - `config/watchlist.json` 형식 오류로 멈췄다.
 - 항목을 하나 이상 받은 피드가 절반에 못 미쳤고 실린 기사도 없어 멈췄다. 로그의 실행 요약에 실패한 피드가 적혀 있다.
+- `collect.mts`가 오류로 멈췄다(예: `config/feeds.json` 형식 오류). 로그의 실행 요약에 `/tmp/collect.err`의 오류가 적혀 있다.
 - 실행이 늦어 9:00 KST를 넘겨 알림을 생략했다.
 - 푸시 토큰이 무효가 됐다(`DeviceNotRegistered`). 앱을 지웠다 다시 깔면 토큰이 바뀌니, 앱의 "푸시 토큰 보기"로 다시 받아 클라우드 환경 변수 `EXPO_PUSH_TOKEN`을 바꾼다.
 
