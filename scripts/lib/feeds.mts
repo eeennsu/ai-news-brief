@@ -6,6 +6,7 @@ export type Candidate = FeedItem & { source: string };
 
 const DESCRIPTION_MAX = 300;
 const MIN_SUCCESS_RATIO = 0.5;
+const MAX_CODE_POINT = 0x10_ffff;
 const ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -21,7 +22,9 @@ const decode = (s: string): string =>
     /&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi,
     (match, hex?: string, dec?: string, name?: string) => {
       if (name) return ENTITIES[name.toLowerCase()] ?? match;
-      return String.fromCodePoint(Number.parseInt(hex ?? dec ?? '', hex ? 16 : 10));
+      const code = Number.parseInt(hex ?? dec ?? '', hex ? 16 : 10);
+      // 범위 밖 코드 포인트는 fromCodePoint가 던지므로 원문을 둔다.
+      return Number.isNaN(code) || code > MAX_CODE_POINT ? match : String.fromCodePoint(code);
     },
   );
 

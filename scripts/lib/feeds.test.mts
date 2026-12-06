@@ -70,6 +70,11 @@ test('parseFeed: 설명 길이와 중첩 엔티티와 빈 입력', () => {
   assert.equal(parseFeed(nested)[0]?.description, 'A & B');
   assert.deepEqual(parseFeed('<html><body>Access denied</body></html>'), []);
   assert.deepEqual(parseFeed(''), []);
+  const bad = `<rss><item><title>Bad &#99999999; &#x110000; end</title><link>https://e.com/x</link><pubDate>Sat, 05 Dec 2026 22:27 GMT</pubDate></item><item><title>Ok</title><link>https://e.com/y</link><pubDate>Sat, 05 Dec 2026 22:27 GMT</pubDate></item></rss>`;
+  assert.deepEqual(
+    parseFeed(bad).map((i) => i.title),
+    ['Bad &#99999999; &#x110000; end', 'Ok'],
+  );
 });
 
 test('cleanUrl', () => {
