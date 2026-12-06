@@ -5,7 +5,7 @@
 ## 구조
 
 1. 예약 작업 `ai-news-brief`가 평일 07:37 KST(cron `37 22 * * 0-4`, UTC)에 클라우드 환경 `ai-news-brief`에서 돈다. 모델은 claude-sonnet-5-5다.
-2. 에이전트가 `prompts/daily-brief.md`를 따라 `scripts/context.mts`로 날짜와 직전 브리핑을 읽고, 기사를 찾아 `briefs/<date>.json`을 쓴다.
+2. 에이전트가 `prompts/daily-brief.md`를 따라 `scripts/context.mts`로 날짜와 직전 브리핑을 읽는다. 이어서 `scripts/collect.mts`로 매체 RSS에서 직전 브리핑 이후의 기사 후보를 받고, 피드가 덮지 못하는 범위는 검색으로 보충해 `briefs/<date>.json`을 쓴다. 검색으로 찾은 기사의 발행 시각은 `scripts/articleMeta.mts`가 페이지에서 읽는다.
 3. `scripts/validateBrief.mts`로 검증하고 main에 커밋·push한 뒤 `scripts/sendPush.mts`가 Expo 푸시를 보낸다. 9:00 KST가 지나면 알림은 보내지 않는다.
 4. 앱은 알림으로 열면 푸시에 실린 SHA, 그냥 열면 main 최신 SHA로 고정한 GitHub raw URL에서 브리핑을 읽는다.
 
@@ -25,8 +25,9 @@ pnpm typecheck
 
 - 보유·관심 종목은 `config/watchlist.json`의 `holdings`와 `interests`다. 항목은 `{ "market": "KR", "ticker": "005930", "name": "삼성전자" }` 꼴이다. `ticker`는 KR이면 숫자 6자리, US면 대문자 1~5자(`BRK.B` 허용)다. 형식이 틀리면 다음 실행에서 `context.mts`가 멈추니, 고친 뒤 레포 루트에서 `node scripts/context.mts`로 확인하고 push한다.
 - 어떤 뉴스를 넣고 뺄지는 `prompts/daily-brief.md`다.
+- 어느 매체 피드에서 기사를 받을지는 `config/feeds.json`이다. 피드 목록, 기사를 거르는 키워드, Yahoo Finance에서 볼 티커가 들어 있다. 고친 뒤 `node scripts/collect.mts --force`로 피드가 열리고 후보가 나오는지 확인한다.
 
-둘 다 Claude Code에 시켜서 고쳐도 된다. 예약 작업이 main을 읽으므로 push해야 다음 실행부터 반영된다.
+셋 다 Claude Code에 시켜서 고쳐도 된다. 예약 작업이 main을 읽으므로 push해야 다음 실행부터 반영된다.
 
 ## 휴장일 목록 갱신
 
@@ -43,6 +44,7 @@ pnpm typecheck
 - 휴장일이나 주말이라 건너뛰었다.
 - 휴장일 목록이 올해를 덮지 않아 멈췄다.
 - `config/watchlist.json` 형식 오류로 멈췄다.
+- 성공한 피드가 절반에 못 미쳤고 실린 기사도 없어 멈췄다. 로그의 실행 요약에 실패한 피드가 적혀 있다.
 - 실행이 늦어 9:00 KST를 넘겨 알림을 생략했다.
 - 푸시 토큰이 무효가 됐다(`DeviceNotRegistered`). 앱을 지웠다 다시 깔면 토큰이 바뀌니, 앱의 "푸시 토큰 보기"로 다시 받아 클라우드 환경 변수 `EXPO_PUSH_TOKEN`을 바꾼다.
 
