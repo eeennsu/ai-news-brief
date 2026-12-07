@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-08",
+  "generatedAt": "2026-12-08T07:37:36+09:00",
+  "items": [
+    {
+      "title": "Vance says Jensen Huang hearing shows Congress should strengthen export controls",
+      "summary": "JD 밴스 부통령이 7일 젠슨 황 엔비디아 CEO의 지난주 증언이 의회의 수출통제 강화 필요성을 보여줬다며 의회가 이 문제에 매우 진지하게 나서야 한다고 촉구했다. 행정부는 수출통제를 매우 공격적으로 집행하고 있다고도 주장했다. 황 CEO는 화요일 하원 위원장들과의 비공개 청문회, 목요일 상원 은행위원회 일정이 있고, 러트닉 상무장관은 12월 17일 상원에서 증언할 예정이라 규제 불확실성이 이어진다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/07/vance-huang-nvidia-congress-export-controls.html",
+      "publishedAt": "2026-12-08T03:49:49+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "strong", "reason": "의회 수출통제 강화 논의와 연쇄 청문회 일정으로 규제·수사 불확실성이 이어진다.", "watch": null },
+        { "market": "US", "ticker": "AMD", "name": "AMD", "verdict": "negative", "strength": "weak", "reason": "같은 AI 칩 업체라 수출통제 강화 논의의 영향권에 있다.", "watch": null },
+        { "market": "KR", "ticker": "000660", "name": "SK하이닉스", "verdict": "negative", "strength": "weak", "reason": "엔비디아 HBM 주 공급사라 엔비디아 관련 불확실성의 영향을 받을 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "AMD is under scrutiny over China, but analysts say it's not another Nvidia",
+      "summary": "엔비디아 청문회 여파로 AMD의 대중국 노출이 도마에 올랐다. AMD는 2025년 매출의 22%가 중국·홍콩 청구 고객에게서 나왔지만 대부분 PC·게임 콘솔·CPU라 수출통제 대상이 아니라고 설명했고, CFO는 최근 두 분기 중국 데이터센터 GPU 매출이 중요하지 않은 수준이라고 말했다. 4일(금) AMD 주가는 OpenAI 매출 목표 부진 보도에 따른 AI주 매도로 약 8% 하락했다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/07/amd-china-export-controls-nvidia.html",
+      "publishedAt": "2026-12-08T02:59:15+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "AMD", "name": "AMD", "verdict": "neutral", "strength": "medium", "reason": "중국 매출 비중 22%지만 대부분 통제 대상 외 제품이고 데이터센터 GPU 비중은 작다는 회사 설명이 나왔다.", "watch": null },
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "weak", "reason": "수출통제 준수 문제가 엔비디아 청문회에서 출발해 업계 전반으로 확산되고 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "삼성전자, 4분기에도 D램 가격 20% 올렸다… AI 인프라 투자 수요 견조",
+      "summary": "전자신문에 따르면 삼성전자가 4분기 D램 가격을 전 분기 대비 20% 안팎 올려 주요 고객사와 계약하고 공급 중이다. HBM과 서버용 D램의 인상 폭이 특히 컸으며, 업계는 메모리 공급 부족이 내년까지 이어질 것으로 본다. 다만 인상 폭은 1분기 100%, 2분기 30%, 3분기 20%로 둔화하고 있고, 범용 DDR4 가격은 하락세가 감지된다고 전했다.",
+      "source": "전자신문",
+      "url": "https://www.etnews.com/20261207000341",
+      "publishedAt": "2026-12-07T16:31:00+09:00",
+      "stocks": [
+        { "market": "KR", "ticker": "005930", "name": "삼성전자", "verdict": "positive", "strength": "strong", "reason": "4분기 D램 가격을 20% 안팎 인상해 공급 중이며 증권가는 4분기 실적이 사상 최대일 것으로 본다.", "watch": null },
+        { "market": "KR", "ticker": "000660", "name": "SK하이닉스", "verdict": "positive", "strength": "weak", "reason": "같은 메모리 업체로 D램·HBM 가격 강세와 공급 부족의 수혜가 예상된다.", "watch": null },
+        { "market": "US", "ticker": "MU", "name": "마이크론", "verdict": "positive", "strength": "weak", "reason": "같은 D램·HBM 업체로 메모리 가격 강세의 수혜가 예상된다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Google doubles API prices for Gemini coding models",
+      "summary": "구글이 Gemini 4 Carbon·Argon의 출시 할인(50%)이 끝나면서 API 가격이 입력 100만 토큰당 2달러에서 4달러, 출력 10달러에서 20달러로 두 배가 됐다. Gemini 3.8 Flash도 2027년 1월 1일부터 같은 폭으로 오른다. 구글은 한시 할인이 예정대로 종료된 것이라고 설명했다.",
+      "source": "The Register",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/07/google-doubles-api-prices-for-gemini-coding-models/5315004",
+      "publishedAt": "2026-12-08T00:31:00+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "GOOGL", "name": "알파벳", "verdict": "neutral", "strength": "weak", "reason": "할인 종료에 따른 정상 가격 전환으로, 단위 매출은 늘지만 이용자 이탈 여부는 불확실하다.", "watch": null }
+      ]
+    }
+  ]
+}
