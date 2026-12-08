@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-09T07:37:41+09:00",
+  "items": [
+    {
+      "title": "Chinese CEO charged with conspiracy to divert Nvidia tech to China",
+      "summary": "미 검찰이 싱가포르 업체 Megaspeed를 대신해 일한 것으로 알려진 중국 국적 경영자 Shuwei 'Sam' Shao(52)를 엔비디아 GPU 탑재 서버를 중국으로 빼돌리려 공모한 혐의로 기소했다. 그는 현재 도주 중이다. 이 사건에는 슈퍼마이크로 공동창업자 웨이 리아오(Wally Liaw) 등 모두 세 명이 수출통제개혁법 위반 공모, 밀수 공모, 미 정부 사기 공모 혐의로 올라 있고, 가장 무거운 혐의는 최대 징역 20년이다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-china-chips-ceo-doj.html",
+      "publishedAt": "2026-12-09T01:28:32+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "medium", "reason": "자사 GPU의 중국 우회 반출 수사가 이어져 수출통제 준수 논란이 계속된다.", "watch": null },
+        { "market": "US", "ticker": "SMCI", "name": "슈퍼마이크로컴퓨터", "verdict": "negative", "strength": "medium", "reason": "공동창업자가 같은 사건의 피고인이다. 회사 자체는 형사 기소되지 않았다.", "watch": null },
+        { "market": "KR", "ticker": "000660", "name": "SK하이닉스", "verdict": "negative", "strength": "weak", "reason": "엔비디아 HBM 주 공급사라 엔비디아 관련 규제 불확실성의 영향을 받을 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Nvidia lawyer says earliest China chip diversion concern he recalls likely involved Supermicro",
+      "summary": "엔비디아 법률고문 팀 테터가 하원 두 위원회 비공개 조사에서, 구매자를 확인한 뒤 슈퍼마이크로와의 잠재 거래 여러 건을 막았다고 밝혔다. 중국 칩 유출 관련 가장 이른 우려도 슈퍼마이크로와 관련됐을 가능성이 높다고 했다. 월요일 정규장에서 슈퍼마이크로 주가는 5.9%, 엔비디아는 하루 5.7% 하락했고, 슈퍼마이크로는 시간외에서 1.9% 더 떨어졌다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-blocked-several-prospective-supermicro-deals-tim-teter-says.html",
+      "publishedAt": "2026-12-08T11:17:56+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "SMCI", "name": "슈퍼마이크로컴퓨터", "verdict": "negative", "strength": "strong", "reason": "월요일 5.9% 하락에 이어 시간외 1.9% 추가 하락했고, 우회 반출 사건의 중심에 거론된다.", "watch": null },
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "strong", "reason": "청문회 증언 여파로 월요일 하루 5.7% 하락했다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Nvidia chip sellers favor U.S. data center deals as China curbs hit, sources tell CNBC",
+      "summary": "11월 19일부터 시행된 미 상무부 BIS 규정으로 미국 밖 엔비디아 칩 출하의 컴플라이언스가 까다로워지자, 판매사들이 미국 데이터센터 거래를 우선하고 있다고 취재원들이 전했다. 약 7,500만 달러 규모의 B300 서버 주문 2건은 제조사가 미국 고객에게만 배송하라고 요구했다고 한다. 미국 하이퍼스케일러는 공급 혜택을 보고 동남아 독립 컴퓨팅 업체는 압박을 받을 것으로 분석됐다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/08/nvidia-chip-sellers-us-data-centers.html",
+      "publishedAt": "2026-12-08T20:51:46+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "negative", "strength": "weak", "reason": "미국 밖 구매자의 승인 절차가 길어져 해외 출하가 지연될 수 있다.", "watch": null }
+      ]
+    },
+    {
+      "title": "Microsoft president says AI is 'slipping beyond our control,' calls for safety regulation",
+      "summary": "마이크로소프트의 브래드 스미스 사장이 블로그에서 AI가 통제 범위를 벗어나고 있다며 2027년 상반기 안에 연방 의회가 AI 안전 법안을 통과시켜야 한다고 요구했다. 최첨단 모델의 출시 전 정부 평가와 위험한 모델의 출시를 중단·지연시킬 법적 권한을 제안했고, 최강 모델을 제공하는 클라우드 사업자에 은행식 고객확인(KYC) 규칙을 적용하자고도 했다.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/08/microsoft-president-asks-congress-to-pass-ai-safety-regulation-in-2027.html",
+      "publishedAt": "2026-12-08T21:00:01+09:00",
+      "stocks": [
+        { "market": "US", "ticker": "MSFT", "name": "마이크로소프트", "verdict": "neutral", "strength": "weak", "reason": "규제 강화를 스스로 요구한 사례이지만 법안이 발의된 것은 아니라 영향은 아직 불확실하다.", "watch": null }
+      ]
+    },
+    {
+      "title": "KT, 엔비디아 손잡고 AI 통신 인프라 개발",
+      "summary": "KT가 엔비디아와 기존 통신망을 AI 컴퓨팅 인프라로 바꾸는 기술을 개발한다고 8일 모바일 코리아 2026에서 밝혔다. 마이크로 AI 에지, 시맨틱 통신, AI-RAN이 협력 분야이며, 2027년부터 지역 거점 통신망 일부에 엔비디아 GPU를 도입해 소규모 AI 데이터센터로 쓰는 방안을 검증한다. 투자 금액과 GPU 규모는 공개되지 않았다.",
+      "source": "한국경제",
+      "url": "https://www.hankyung.com/article/2026120874621",
+      "publishedAt": "2026-12-08T18:21:47+09:00",
+      "stocks": [
+        { "market": "KR", "ticker": "030200", "name": "KT", "verdict": "positive", "strength": "weak", "reason": "AI-RAN 협력 검증을 시작하지만 투자 규모와 매출 기여는 아직 공개되지 않았다.", "watch": null },
+        { "market": "US", "ticker": "NVDA", "name": "엔비디아", "verdict": "positive", "strength": "weak", "reason": "통신망용 GPU 신규 수요처가 될 수 있으나 규모는 확인되지 않았다.", "watch": null }
+      ]
+    }
+  ]
+}
